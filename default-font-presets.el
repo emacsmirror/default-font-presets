@@ -279,6 +279,12 @@ Return non-nil when the scale changed."
         ;; (prevent any clamping from causing an infinite loop).
         (font-prev nil)
         (font-curr t)
+
+        ;; Important *not* to adjust the frame while calculating a new font size.
+        ;; Needed when the window is floating, but harmless none the less.
+        ;; TODO: preform a refresh on all frames if `window-resize-pixel-wise' isn't supported.
+        (frame-inhibit-implied-resize 'force)
+
         ;; Don't redraw while resizing.
         (inhibit-redisplay t))
     (cond
