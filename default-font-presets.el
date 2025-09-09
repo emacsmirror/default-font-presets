@@ -140,7 +140,7 @@ For example: `A:B` is converted to (`A` `:B`)."
   (pcase-let ((`(,head . ,tail) (default-font-presets--split font-name)))
     (let ((beg (string-match-p "\\([[:blank:]]\\|-\\)[0-9]+[0-9.]*\\'" head)))
       (when beg
-        (setq beg (1+ beg))
+        (incf beg)
         (let* ((size-old (substring head beg))
 
                ;; Error checked, while it's unlikely this will fail.
@@ -220,7 +220,7 @@ Argument FONT-NAME-NO-ATTRS is simply to avoid re-calculating the value."
       (dolist (font-name-iter default-font-presets-list)
         (when (string-equal font-name-no-attrs (car (default-font-presets--split font-name-iter)))
           (throw 'result index))
-        (setq index (1+ index))))
+        (incf index)))
     (push font-name default-font-presets-list)
     ;; First in the list (don't bother adding in ordered).
     (throw 'result 0)))
@@ -283,21 +283,21 @@ Return non-nil when the scale changed."
         ;; Important *not* to adjust the frame while calculating a new font size.
         ;; Needed when the window is floating, but harmless none the less.
         ;; TODO: preform a refresh on all frames if `window-resize-pixel-wise' isn't supported.
-        (frame-inhibit-implied-resize 'force)
+        (frame-inhibit-implied-resize t)
 
         ;; Don't redraw while resizing.
         (inhibit-redisplay t))
     (cond
      ((> target-width win-width)
       (while (and (>= target-width win-width) (not (eq font-curr font-prev)))
-        (setq default-font-presets--scale-delta (1- default-font-presets--scale-delta))
+        (decf default-font-presets--scale-delta)
         (setq font-prev font-curr)
         (setq font-curr (default-font-presets--index-update))
         (setq win-width (window-max-chars-per-line win))))
      ((< target-width win-width)
       (while (and (< target-width win-width) (not (eq font-curr font-prev)))
         (setq scale-delta-prev default-font-presets--scale-delta)
-        (setq default-font-presets--scale-delta (1+ default-font-presets--scale-delta))
+        (incf default-font-presets--scale-delta)
         (setq font-prev font-curr)
         (setq font-curr (default-font-presets--index-update))
         (setq win-width (window-max-chars-per-line win)))
@@ -347,7 +347,7 @@ When nil, 1 is used."
     (while (and (null current-font) (< skip-len list-len))
       (setq default-font-presets--index (mod (+ default-font-presets--index arg) list-len))
       (unless (setq current-font (default-font-presets--index-update-on-switch))
-        (setq skip-len (1+ skip-len))))
+        (incf skip-len)))
 
     (cond
      ((null current-font)
@@ -394,7 +394,7 @@ When nil, 1 is used."
     (let ((index 0))
       (dolist (font-name default-font-presets-list)
         (push (cons font-name index) content)
-        (setq index (1+ index)))
+        (incf index))
       (setq content (nreverse content)))
 
     (cond
@@ -426,7 +426,7 @@ When nil, 1 is used."
   (declare (important-return-value nil))
   (interactive)
   (default-font-presets--ensure-once)
-  (setq default-font-presets--scale-delta (1+ default-font-presets--scale-delta))
+  (incf default-font-presets--scale-delta)
   (let ((current-font (default-font-presets--index-update)))
     (default-font-presets--message current-font)))
 
@@ -436,7 +436,7 @@ When nil, 1 is used."
   (declare (important-return-value nil))
   (interactive)
   (default-font-presets--ensure-once)
-  (setq default-font-presets--scale-delta (1- default-font-presets--scale-delta))
+  (decf default-font-presets--scale-delta)
   (let ((current-font (default-font-presets--index-update)))
     (default-font-presets--message current-font)))
 
