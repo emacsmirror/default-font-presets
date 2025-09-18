@@ -152,39 +152,53 @@ For example: `A:B` is converted to (`A` `:B`)."
      (t
       (cons font-name "")))))
 
-(defun default-font-presets--scale-by-delta (font-name scale-delta)
-  "Scale font FONT-NAME by adding SCALE-DELTA."
-  (declare (important-return-value t))
+
+(defun default-font-presets--split-and-extract-size (font-name)
+  "Return (BASE-NAME SIZE TAIL) from FONT-NAME.
+BASE-NAME is the part before the size, SIZE is a number or nil,
+and TAIL is any trailing part after the size."
   (pcase-let ((`(,head . ,tail) (default-font-presets--split font-name)))
     (let ((beg (string-match-p "\\([[:blank:]]\\|-\\)[0-9]+[0-9.]*\\'" head)))
-      (when beg
+      (cond
+       (beg
         (incf beg)
-        (let* ((size-old (substring head beg))
+        (let ((size-str (substring head beg)))
+          (list
+           (substring head 0 beg)
+           ;; Error checked, while it's unlikely this will fail.
+           ;; Any errors here will seem like a bug, so show a message instead.
+           (condition-case err
+               (string-to-number size-str)
+             (error
+              (message "Unable to convert %S to a number: %s" size-str (error-message-string err))
+              nil))
+           tail)))
+       (t
+        ;; No size found.
+        (list head nil tail))))))
 
-               ;; Error checked, while it's unlikely this will fail.
-               ;; Any errors here will seem like a bug, so show a message instead.
-               (size-new
-                (let ((size-test
-                       (condition-case err
-                           (string-to-number size-old)
-                         (error
-                          (message "Unable to convert %S to a number: %s"
-                                   size-old
-                                   (error-message-string err))
-                          nil))))
-                  (when size-test
-                    (when (floatp size-test)
-                      (setq size-test
-                            (cond
-                             ((< 0 scale-delta)
-                              (ceiling size-test))
-                             (t
-                              (floor size-test)))))
-                    (number-to-string (max 1 (+ scale-delta size-test)))))))
-          (when size-new
-
-            (setq font-name (concat (substring head 0 beg) size-new tail)))))))
-  font-name)
+(defun default-font-presets--scale-by-delta (font-name scale-delta)
+  "Return FONT-NAME scaled by SCALE-DELTA, if it has a numeric size."
+  (declare (important-return-value t))
+  (pcase-let ((`(,font-base ,size-prev ,font-tail)
+               (default-font-presets--split-and-extract-size font-name)))
+    (cond
+     (size-prev
+      (let* ((size-prev-int
+              (cond
+               ((floatp size-prev)
+                (cond
+                 ((< 0 scale-delta)
+                  (ceiling size-prev))
+                 (t
+                  (floor size-prev))))
+               (t
+                size-prev)))
+             (size-next-int (max 1 (+ scale-delta size-prev-int))))
+        (concat font-base (number-to-string size-next-int) font-tail)))
+     (t
+      ;; No size to scale.
+      font-name))))
 
 (defun default-font-presets--font-update (current-font)
   "Update the font to CURRENT-FONT."
