@@ -334,7 +334,7 @@ Return non-nil when the scale changed."
         (setq font-curr (default-font-presets--index-update))
         (setq win-width (window-max-chars-per-line win)))
       (setq default-font-presets--scale-delta scale-delta-prev)
-      (default-font-presets--index-update)))
+      (default-font-presets--message "%s" (default-font-presets--index-update))))
 
     ;; Avoids annoying situation where being zoomed in too far may have scrolled right,
     ;; where resetting the view removes the need for scrolling
@@ -460,7 +460,7 @@ When nil, 1 is used."
   (default-font-presets--ensure-once)
   (incf default-font-presets--scale-delta)
   (let ((current-font (default-font-presets--index-update)))
-    (default-font-presets--message current-font)))
+    (default-font-presets--message "%s" current-font)))
 
 ;;;###autoload
 (defun default-font-presets-scale-decrease ()
@@ -470,7 +470,7 @@ When nil, 1 is used."
   (default-font-presets--ensure-once)
   (decf default-font-presets--scale-delta)
   (let ((current-font (default-font-presets--index-update)))
-    (default-font-presets--message current-font)))
+    (default-font-presets--message "%s" current-font)))
 
 ;;;###autoload
 (defun default-font-presets-scale-reset ()
@@ -480,7 +480,7 @@ When nil, 1 is used."
   (default-font-presets--ensure-once)
   (setq default-font-presets--scale-delta 0)
   (let ((current-font (default-font-presets--index-update)))
-    (default-font-presets--message current-font)))
+    (default-font-presets--message "%s" current-font)))
 
 ;;;###autoload
 (defun default-font-presets-scale-fit ()
