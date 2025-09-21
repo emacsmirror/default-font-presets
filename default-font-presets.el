@@ -280,7 +280,8 @@ so attributes are kept (for example)."
       ;; Fall-back to first font (unlikely we can't find our own font).
       (unless default-font-presets--index
         (setq default-font-presets--index 0))
-      (default-font-presets--index-update)))))
+      ;; Normally this value should be used, ignore on initialization.
+      (ignore (default-font-presets--index-update))))))
 
 (defun default-font-presets--ensure-once ()
   "Ensure we initialize the font list."
