@@ -322,13 +322,13 @@ Return non-nil when the scale changed."
         (inhibit-redisplay t))
     (cond
      ((> target-width win-width)
-      (while (and (>= target-width win-width) (not (eq font-curr font-prev)))
+      (while (and (>= target-width win-width) (null (eq font-curr font-prev)))
         (decf default-font-presets--scale-delta)
         (setq font-prev font-curr)
         (setq font-curr (default-font-presets--index-update))
         (setq win-width (window-max-chars-per-line win))))
      ((< target-width win-width)
-      (while (and (< target-width win-width) (not (eq font-curr font-prev)))
+      (while (and (< target-width win-width) (null (eq font-curr font-prev)))
         (setq scale-delta-prev default-font-presets--scale-delta)
         (incf default-font-presets--scale-delta)
         (setq font-prev font-curr)
@@ -350,7 +350,7 @@ Return non-nil when the scale changed."
           (set-window-hscroll win hscroll-next))))
 
     ;; Return t when the scale changed.
-    (not (eq scale-delta-init default-font-presets--scale-delta))))
+    (null (eq scale-delta-init default-font-presets--scale-delta))))
 
 ;; ---------------------------------------------------------------------------
 ;; Public Functions
@@ -386,7 +386,7 @@ When nil, 1 is used."
      ((null current-font)
       (default-font-presets--message
        "warning, none of the %d font presets could be found!" list-len))
-     ((not (zerop skip-len))
+     ((null (zerop skip-len))
       (default-font-presets--message "%s, skipped %d" current-font skip-len))
      (t
       (default-font-presets--message "%s" current-font)))))
