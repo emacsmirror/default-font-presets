@@ -16,7 +16,7 @@
 ;; To bind keys to next/previous font.
 ;;
 
-;;; Usage
+;;; Usage:
 
 ;; Example:
 ;;
@@ -77,7 +77,7 @@ Otherwise each preset remembers the last scale set."
 ;; ---------------------------------------------------------------------------
 ;; Internal Variables
 
-;; The index of the font in `default-font-presets--index',
+;; The index of the font in `default-font-presets-list',
 ;; initialized on first use.
 (defvar default-font-presets--index nil)
 (defvar default-font-presets--scale-delta 0)
@@ -143,7 +143,7 @@ Otherwise each preset remembers the last scale set."
 
 (defun default-font-presets--split (font-name)
   "Simply split FONT-NAME that might be used for XFT properties.
-For example: `A:B` is converted to (`A` `:B`)."
+For example: \"A:B\" is converted to (\"A\" \":B\")."
   (declare (important-return-value t))
   (let ((sep (string-match-p ":" font-name)))
     (cond
@@ -243,7 +243,7 @@ and TAIL is any trailing part after the size."
     (default-font-presets--font-update current-font)))
 
 (defun default-font-presets--index-ensure (font-name font-name-no-attrs)
-  "Add FONT-NAME list or return index if it's not already there.
+  "Add FONT-NAME to the list if not present, returning its index.
 
 Argument FONT-NAME-NO-ATTRS is simply to avoid re-calculating the value."
   (declare (important-return-value t))
@@ -261,7 +261,7 @@ Argument FONT-NAME-NO-ATTRS is simply to avoid re-calculating the value."
 (defun default-font-presets--init ()
   "Initialize `default-font-presets--index'.
 
-This adds to `default-font-presets-list' or replacing one of it's values
+This adds to `default-font-presets-list' or replacing one of its values
 when the default font is already in the list.
 
 Replacement is done so any fine tuning to the default font is kept,
@@ -315,7 +315,7 @@ Return non-nil when the scale changed."
 
         ;; Important *not* to adjust the frame while calculating a new font size.
         ;; Needed when the window is floating, but harmless none the less.
-        ;; TODO: preform a refresh on all frames if `window-resize-pixel-wise' isn't supported.
+        ;; TODO: perform a refresh on all frames if `window-resize-pixel-wise' isn't supported.
         (frame-inhibit-implied-resize t)
 
         ;; Don't redraw while resizing.
