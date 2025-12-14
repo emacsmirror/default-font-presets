@@ -217,7 +217,7 @@ and TAIL is any trailing part after the size."
        nil))
 
     ;; Update the default font for new windows.
-    (let ((cell (assoc 'font default-frame-alist 'eq)))
+    (let ((cell (assoc 'font default-frame-alist #'eq)))
       (when cell
         (setcdr cell current-font)))
 
