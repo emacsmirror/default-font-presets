@@ -15,7 +15,7 @@ While setting the default font isn't difficult,
 there are times when it may be desirable to change the current font for a running Emacs instance.
 
 In this case, users may have a smaller set of preferred fonts to choose from,
-so selecting the font and it's size from a global list of all fonts isn't very convenient.
+so selecting the font and its size from a global list of all fonts isn't very convenient.
 
 
 Usage
@@ -42,7 +42,7 @@ Instead, simply map keys to actions you wish to use.
    Reset the current font size.
 ``default-font-presets-shared-state`` nil
    Share the current state between all presets.
-   When nil, each preset stores it's own state (scale).
+   When nil, each preset stores its own state (scale).
 
 Example configuration, using use-package:
 
@@ -69,7 +69,7 @@ Example configuration, using use-package:
          "JetBrains Mono-13:spacing=100"
          "Monoid Medium 13"
          "Source Code Pro Medium 10"
-         "agave-14.9"))))
+         "agave-14.9")))
 
    ;; Typical key bindings:
 
@@ -95,7 +95,7 @@ Customization
 ``default-font-presets-scale-fit-margin`` (``1``)
    The number of additional columns to show when calling ``default-font-presets-scale-fit``.
 ``default-font-presets-scale-fit-reset-hscroll`` (``t``)
-   Reset the horizontal scaling when when calling ``default-font-presets-scale-fit``.
+   Reset the horizontal scaling when calling ``default-font-presets-scale-fit``.
 
 
 Details
@@ -106,4 +106,4 @@ Details
 - If the font can't be found it will be skipped when cycling forward/backwards
   *(with a note that fonts were skipped)*.
 - Scaling the font simply adjusts it by one point size.
-- While scaled font sized are rounded, the un-scaled font size can have a fractional size.
+- While scaled font sizes are rounded, the unscaled font size can have a fractional size.
