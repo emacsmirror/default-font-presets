@@ -369,18 +369,30 @@ When nil, 1 is used."
   (default-font-presets--ensure-once)
   (default-font-presets--switch-pre)
 
+  ;; In case this is called directly.
   (setq arg (or arg 1))
 
   ;; Set the next/previous font index.
   ;; Note that this is done in a loop so we can skip fonts that aren't found.
   (let ((list-len (length default-font-presets-list))
         (skip-len 0)
-        (current-font nil))
-    ;; Use a while loop in case there are fonts missing.
-    (while (and (null current-font) (< skip-len list-len))
-      (setq default-font-presets--index (mod (+ default-font-presets--index arg) list-len))
-      (unless (setq current-font (default-font-presets--index-update-on-switch))
-        (incf skip-len)))
+        (current-font nil)
+        ;; Signed `arg' as -1/+1.
+        (arg-one
+         (cond
+          ((< arg 0)
+           -1)
+          (t
+           1))))
+
+    ;; Iterate over each so gaps in the font list are handled properly.
+    ;; Wrap `arg' in case it exceeds the number of fonts.
+    (dotimes (_ (mod (abs arg) list-len))
+      ;; Use a while loop in case there are fonts missing.
+      (while (and (null current-font) (< skip-len list-len))
+        (setq default-font-presets--index (mod (+ default-font-presets--index arg-one) list-len))
+        (unless (setq current-font (default-font-presets--index-update-on-switch))
+          (incf skip-len))))
 
     (cond
      ((null current-font)
@@ -392,18 +404,18 @@ When nil, 1 is used."
       (default-font-presets--message "%s" current-font)))))
 
 ;;;###autoload
-(defun default-font-presets-forward ()
-  "Set the next font in the list."
+(defun default-font-presets-forward (arg)
+  "Set the next font in the list ARG times."
   (declare (important-return-value nil))
-  (interactive)
-  (default-font-presets-step 1))
+  (interactive "p")
+  (default-font-presets-step arg))
 
 ;;;###autoload
-(defun default-font-presets-backward ()
-  "Set the previous font in the list."
+(defun default-font-presets-backward (arg)
+  "Set the previous font in the list ARG times."
   (declare (important-return-value nil))
-  (interactive)
-  (default-font-presets-step -1))
+  (interactive "p")
+  (default-font-presets-step (- arg)))
 
 ;;;###autoload
 (defun default-font-presets-choose ()
@@ -454,22 +466,22 @@ When nil, 1 is used."
           (funcall font-set-index-fn index)))))))
 
 ;;;###autoload
-(defun default-font-presets-scale-increase ()
-  "Increase the font size."
+(defun default-font-presets-scale-increase (arg)
+  "Increase the font size ARG times."
   (declare (important-return-value nil))
-  (interactive)
+  (interactive "p")
   (default-font-presets--ensure-once)
-  (incf default-font-presets--scale-delta)
+  (incf default-font-presets--scale-delta arg)
   (let ((current-font (default-font-presets--index-update)))
     (default-font-presets--message "%s" current-font)))
 
 ;;;###autoload
-(defun default-font-presets-scale-decrease ()
-  "Decrease the font size."
+(defun default-font-presets-scale-decrease (arg)
+  "Decrease the font size ARG times."
   (declare (important-return-value nil))
-  (interactive)
+  (interactive "p")
   (default-font-presets--ensure-once)
-  (decf default-font-presets--scale-delta)
+  (decf default-font-presets--scale-delta arg)
   (let ((current-font (default-font-presets--index-update)))
     (default-font-presets--message "%s" current-font)))
 
