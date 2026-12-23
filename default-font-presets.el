@@ -242,6 +242,16 @@ and TAIL is any trailing part after the size."
       (default-font-presets--per-preset-state-restore current-font))
     (default-font-presets--font-update current-font)))
 
+(defun default-font-presets--message-font (current-font)
+  "Show CURRENT-FONT in a message, nil when the font failed to load."
+  (declare (important-return-value nil))
+  (cond
+   (current-font
+    (default-font-presets--message "%s" current-font))
+   (t
+    (default-font-presets--message
+     "unable to load font %S" (nth default-font-presets--index default-font-presets-list)))))
+
 (defun default-font-presets--index-ensure (font-name font-name-no-attrs)
   "Add FONT-NAME to the list if not present, returning its index.
 
@@ -276,17 +286,21 @@ so attributes are kept (for example)."
     (cond
      (font-index-test
       (setq default-font-presets--index font-index-test))
+     ((null default-font-presets-list)
+      (user-error "No font presets, set `default-font-presets-list'"))
      (t
       ;; Fall-back to first font (unlikely we can't find our own font).
-      (unless default-font-presets--index
-        (setq default-font-presets--index 0))
+      (setq default-font-presets--index 0)
       ;; Normally this value should be used, ignore on initialization.
       (ignore (default-font-presets--index-update))))))
 
 (defun default-font-presets--ensure-once ()
-  "Ensure we initialize the font list."
+  "Ensure we initialize the font list, so there is always a current preset.
+Raise a user-error if this isn't possible."
   (declare (important-return-value nil))
-  (unless default-font-presets--index
+  ;; The list may have been changed since the index was set.
+  (unless (and default-font-presets--index
+               (nth default-font-presets--index default-font-presets-list))
     (default-font-presets--init)))
 
 (defun default-font-presets--switch-pre ()
@@ -326,7 +340,10 @@ Return non-nil when the scale changed."
         (decf default-font-presets--scale-delta)
         (setq font-prev font-curr)
         (setq font-curr (default-font-presets--index-update))
-        (setq win-width (window-max-chars-per-line win))))
+        (setq win-width (window-max-chars-per-line win)))
+      ;; Scaling down is quiet unless it failed.
+      (unless font-curr
+        (default-font-presets--message-font nil)))
      ((< target-width win-width)
       (while (and (< target-width win-width) (null (eq font-curr font-prev)))
         (setq scale-delta-prev default-font-presets--scale-delta)
@@ -335,7 +352,7 @@ Return non-nil when the scale changed."
         (setq font-curr (default-font-presets--index-update))
         (setq win-width (window-max-chars-per-line win)))
       (setq default-font-presets--scale-delta scale-delta-prev)
-      (default-font-presets--message "%s" (default-font-presets--index-update))))
+      (default-font-presets--message-font (default-font-presets--index-update))))
 
     ;; Avoids annoying situation where being zoomed in too far may have scrolled right,
     ;; where resetting the view removes the need for scrolling
@@ -431,10 +448,11 @@ When nil, 1 is used."
          (lambda (index)
            (default-font-presets--switch-pre)
            (setq default-font-presets--index index)
-           (condition-case _err
-               (default-font-presets--index-update-on-switch)
-             (error
-              nil)))))
+           (unless (condition-case _err
+                       (default-font-presets--index-update-on-switch)
+                     (error
+                      nil))
+             (default-font-presets--message-font nil)))))
 
     (let ((index 0))
       (dolist (font-name default-font-presets-list)
