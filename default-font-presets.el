@@ -405,11 +405,15 @@ When nil, 1 is used."
     ;; Iterate over each so gaps in the font list are handled properly.
     ;; Wrap `arg' in case it exceeds the number of fonts.
     (dotimes (_ (mod (abs arg) list-len))
+      (setq current-font nil)
       ;; Use a while loop in case there are fonts missing.
-      (while (and (null current-font) (< skip-len list-len))
-        (setq default-font-presets--index (mod (+ default-font-presets--index arg-one) list-len))
-        (unless (setq current-font (default-font-presets--index-update-on-switch))
-          (incf skip-len))))
+      ;; The limit is per step, so missing fonts don't prevent further steps.
+      (let ((skip-step 0))
+        (while (and (null current-font) (< skip-step list-len))
+          (setq default-font-presets--index (mod (+ default-font-presets--index arg-one) list-len))
+          (unless (setq current-font (default-font-presets--index-update-on-switch))
+            (incf skip-step)))
+        (incf skip-len skip-step)))
 
     (cond
      ((null current-font)
