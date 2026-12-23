@@ -416,6 +416,9 @@ When nil, 1 is used."
         (incf skip-len skip-step)))
 
     (cond
+     ;; No change, there may only be one font.
+     ((zerop (mod arg list-len))
+      (default-font-presets--message-font (default-font-presets--index-update-on-switch)))
      ((null current-font)
       (default-font-presets--message
        "warning, none of the %d font presets could be found!" list-len))
