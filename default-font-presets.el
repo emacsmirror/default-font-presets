@@ -295,9 +295,11 @@ so attributes are kept (for example)."
       (ignore (default-font-presets--index-update))))))
 
 (defun default-font-presets--ensure-once ()
-  "Ensure we initialize the font list, so there is always a current preset.
+  "Ensure fonts can be changed and that there is a current preset.
 Raise a user-error if this isn't possible."
   (declare (important-return-value nil))
+  (unless (display-graphic-p)
+    (user-error "Cannot change fonts on a non-graphical frame"))
   ;; The list may have been changed since the index was set.
   (unless (and default-font-presets--index
                (nth default-font-presets--index default-font-presets-list))
@@ -380,9 +382,6 @@ ARG is added to the current index, a negative number cycles backwards.
 When nil, 1 is used."
   (declare (important-return-value t))
   (interactive "p")
-  (unless (display-graphic-p)
-    (user-error "Cannot cycle fonts on non-graphical frame window!"))
-
   (default-font-presets--ensure-once)
   (default-font-presets--switch-pre)
 
