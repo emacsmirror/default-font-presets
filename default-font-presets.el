@@ -486,7 +486,8 @@ When nil, 1 is used."
        :caller #'default-font-presets-choose))
      ;; Fallback to completing read.
      (t
-      (let ((choice (completing-read prompt content nil t nil nil (nth default-index content))))
+      (let ((choice
+             (completing-read prompt content nil t nil nil (car (nth default-index content)))))
         (pcase-let ((`(,_text . ,index) (assoc choice content)))
           (funcall font-set-index-fn index)))))))
 
