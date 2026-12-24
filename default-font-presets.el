@@ -135,11 +135,11 @@ Otherwise each preset remembers the last scale set."
       (when scale-delta
         (setq default-font-presets--scale-delta scale-delta)))))
 
-(defun default-font-presets--message (&rest args)
-  "Format a message with ARGS (without logging)."
+(defun default-font-presets--message (fmt &rest args)
+  "Format a message from FMT & ARGS (without logging)."
   (declare (important-return-value nil))
   (let ((message-log-max nil))
-    (apply #'message (cons (concat "default-font: " (car args)) (cdr args)))))
+    (apply #'message (concat "default-font: " fmt) args)))
 
 (defun default-font-presets--split (font-name)
   "Simply split FONT-NAME that might be used for XFT properties.
