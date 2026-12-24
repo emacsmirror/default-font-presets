@@ -108,11 +108,18 @@ Otherwise each preset remembers the last scale set."
   "Set the CURRENT-FONT font."
   (set-face-attribute 'default nil :font current-font))
 
+(defun default-font-presets--current-preset ()
+  "Return the name of the font for the current index."
+  (declare (important-return-value t))
+  (or (and default-font-presets--index (nth default-font-presets--index default-font-presets-list))
+      ;; This should never happen, see `default-font-presets--ensure-once'.
+      (error "No current font preset")))
+
 (defun default-font-presets--per-preset-state-store ()
   "Store the state of the current preset."
   (declare (important-return-value nil))
   (when default-font-presets--index
-    (let ((current-font (nth default-font-presets--index default-font-presets-list)))
+    (let ((current-font (default-font-presets--current-preset)))
       (cond
        ((zerop default-font-presets--scale-delta)
         (when default-font-presets--scale-per-preset
@@ -231,13 +238,13 @@ and TAIL is any trailing part after the size."
 (defun default-font-presets--index-update ()
   "Set the current font based on the current index and scale delta."
   (declare (important-return-value t))
-  (let ((current-font (nth default-font-presets--index default-font-presets-list)))
+  (let ((current-font (default-font-presets--current-preset)))
     (default-font-presets--font-update current-font)))
 
 (defun default-font-presets--index-update-on-switch ()
   "Set the current font based on the current index and scale delta."
   (declare (important-return-value t))
-  (let ((current-font (nth default-font-presets--index default-font-presets-list)))
+  (let ((current-font (default-font-presets--current-preset)))
     (unless default-font-presets-shared-state
       (default-font-presets--per-preset-state-restore current-font))
     (default-font-presets--font-update current-font)))
@@ -249,8 +256,8 @@ and TAIL is any trailing part after the size."
    (current-font
     (default-font-presets--message "%s" current-font))
    (t
-    (default-font-presets--message
-     "unable to load font %S" (nth default-font-presets--index default-font-presets-list)))))
+    (default-font-presets--message "unable to load font %S"
+                                   (default-font-presets--current-preset)))))
 
 (defun default-font-presets--index-ensure (font-name font-name-no-attrs)
   "Add FONT-NAME to the list if not present, returning its index.
@@ -485,8 +492,8 @@ When nil, 1 is used."
        :caller #'default-font-presets-choose))
      ;; Fallback to completing read.
      (t
-      (let ((choice
-             (completing-read prompt content nil t nil nil (car (nth default-index content)))))
+      (let* ((default (default-font-presets--current-preset))
+             (choice (completing-read prompt content nil t nil nil default)))
         (pcase-let ((`(,_text . ,index) (assoc choice content)))
           (funcall font-set-index-fn index)))))))
 
