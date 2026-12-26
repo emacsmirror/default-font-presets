@@ -505,7 +505,7 @@ When nil, 1 is used."
   (default-font-presets--ensure-once)
   (incf default-font-presets--scale-delta arg)
   (let ((current-font (default-font-presets--index-update)))
-    (default-font-presets--message "%s" current-font)))
+    (default-font-presets--message-font current-font)))
 
 ;;;###autoload
 (defun default-font-presets-scale-decrease (arg)
@@ -515,7 +515,7 @@ When nil, 1 is used."
   (default-font-presets--ensure-once)
   (decf default-font-presets--scale-delta arg)
   (let ((current-font (default-font-presets--index-update)))
-    (default-font-presets--message "%s" current-font)))
+    (default-font-presets--message-font current-font)))
 
 ;;;###autoload
 (defun default-font-presets-scale-reset ()
@@ -525,7 +525,7 @@ When nil, 1 is used."
   (default-font-presets--ensure-once)
   (setq default-font-presets--scale-delta 0)
   (let ((current-font (default-font-presets--index-update)))
-    (default-font-presets--message "%s" current-font)))
+    (default-font-presets--message-font current-font)))
 
 ;;;###autoload
 (defun default-font-presets-scale-fit ()
